@@ -1,0 +1,1398 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<title>Engenharia da Retenção · Retention Engineering</title>
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;400;500;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,300;0,8..60,400;0,8..60,500;1,8..60,400&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  /* ============ TOKENS ============ */
+  :root{
+    --bg:#F6F3EC;
+    --bg-2:#EEEAE0;
+    --ink:#111111;
+    --ink-2:#2A2A28;
+    --muted:#6B6A64;
+    --line:#1111111A;
+    --line-2:#11111133;
+    --accent: oklch(0.45 0.08 40);     /* oxblood/umber default */
+    --accent-ink:#FAFAF7;
+    --ok: oklch(0.55 0.08 150);
+    --danger: oklch(0.50 0.14 25);
+
+    --serif:"Source Serif 4", Georgia, serif;
+    --sans:"Inter Tight", Helvetica, Arial, sans-serif;
+    --mono:"JetBrains Mono", ui-monospace, Menlo, monospace;
+
+    --maxw: 1360px;
+    --pad: clamp(20px, 3vw, 48px);
+  }
+  [data-theme="graphite"]{ --accent: oklch(0.30 0.01 250); }
+  [data-theme="oxblood"]{  --accent: oklch(0.42 0.09 30); }
+  [data-theme="prussian"]{ --accent: oklch(0.38 0.07 245); }
+  [data-theme="ink"]{      --bg:#0E0F10; --bg-2:#151618; --ink:#F2EFE8; --ink-2:#D9D5CB; --muted:#9A978E; --line:#F2EFE833; --line-2:#F2EFE855; --accent: oklch(0.72 0.09 70); --accent-ink:#0E0F10; }
+
+  *{ box-sizing:border-box; }
+  html,body{ margin:0; padding:0; }
+  body{
+    background:var(--bg); color:var(--ink);
+    font-family:var(--sans);
+    font-size:16px; line-height:1.55;
+    -webkit-font-smoothing:antialiased;
+    text-rendering:optimizeLegibility;
+  }
+  a{ color:inherit; text-decoration:none; }
+  ::selection{ background:var(--ink); color:var(--bg); }
+
+  .wrap{ max-width:var(--maxw); margin:0 auto; padding:0 var(--pad); }
+
+  .mono{ font-family:var(--mono); font-size:11px; letter-spacing:0.08em; text-transform:uppercase; color:var(--muted); }
+  .mono.lg{ font-size:12px; }
+  .rule{ height:1px; background:var(--line); width:100%; }
+  .ruleH{ width:1px; background:var(--line); }
+
+  /* ============ NAV ============ */
+  .nav{
+    position:sticky; top:0; z-index:50;
+    background:color-mix(in srgb, var(--bg) 92%, transparent);
+    backdrop-filter:saturate(140%) blur(8px);
+    border-bottom:1px solid var(--line);
+  }
+  .nav-in{
+    display:grid; grid-template-columns: auto 1fr auto auto;
+    align-items:center; gap:24px;
+    height:64px;
+  }
+  .brand{ display:flex; align-items:center; gap:12px; font-family:var(--serif); font-weight:400; }
+  .brand .mark{
+    width:28px; height:28px; border:1px solid var(--ink); display:grid; place-items:center;
+    font-family:var(--mono); font-size:11px; letter-spacing:0;
+  }
+  .brand .mark b{ font-weight:500; }
+  .brand .name{ font-size:17px; letter-spacing:-0.01em; }
+  .brand .name em{ font-style:italic; color:var(--muted); font-weight:300; }
+  .nav .meta{ font-family:var(--mono); font-size:10.5px; color:var(--muted); letter-spacing:0.08em; text-transform:uppercase; display:flex; gap:18px; }
+  .nav .meta .dot{ width:6px; height:6px; background:var(--accent); border-radius:50%; display:inline-block; margin-right:8px; vertical-align:middle; }
+  .nav .lang{
+    font-family:var(--mono); font-size:11px; letter-spacing:0.08em;
+    display:flex; border:1px solid var(--line-2);
+  }
+  .nav .lang button{
+    all:unset; cursor:pointer; padding:6px 10px;
+  }
+  .nav .lang button.on{ background:var(--ink); color:var(--bg); }
+  .nav .cta{
+    font-family:var(--mono); font-size:11px; letter-spacing:0.08em; text-transform:uppercase;
+    padding:10px 14px; border:1px solid var(--ink); background:var(--ink); color:var(--bg);
+    cursor:pointer;
+  }
+  .nav .cta:hover{ background:var(--accent); border-color:var(--accent); color:var(--accent-ink); }
+
+  /* ============ HERO ============ */
+  .hero{
+    border-bottom:1px solid var(--line);
+    padding: 48px 0 72px;
+    position:relative;
+    overflow:hidden;
+  }
+  .hero-grid{
+    display:grid; grid-template-columns: 1fr 1fr; gap:64px;
+    align-items:end;
+  }
+  .hero-eyebrow{
+    display:grid; grid-template-columns: auto 1fr auto; gap:16px; align-items:center;
+    padding-bottom:40px;
+  }
+  .hero h1{
+    font-family:var(--serif);
+    font-weight:300;
+    font-size: clamp(44px, 6.2vw, 92px);
+    line-height:0.98;
+    letter-spacing:-0.02em;
+    margin:0 0 28px;
+  }
+  .hero h1 em{
+    font-style:italic; color:var(--accent);
+    font-weight:400;
+  }
+  .hero .lede{
+    font-family:var(--serif); font-size:22px; line-height:1.45;
+    color:var(--ink-2); font-weight:300;
+    max-width:44ch;
+  }
+  .hero .right{
+    border-left:1px solid var(--line);
+    padding-left:48px;
+  }
+  .hero .tag{
+    font-family:var(--mono); font-size:11px; letter-spacing:0.12em; text-transform:uppercase;
+    color:var(--muted);
+    display:flex; gap:10px; align-items:center; margin-bottom:20px;
+  }
+  .hero .tag::before{
+    content:""; width:24px; height:1px; background:var(--accent);
+  }
+  .hero p.body{
+    font-size:15.5px; line-height:1.65; color:var(--ink-2);
+    max-width:50ch;
+  }
+  .hero p.body + p.body{ margin-top:14px; }
+
+  .hero-pull{
+    margin-top:56px;
+    display:grid; grid-template-columns: 1fr auto;
+    align-items:end;
+    gap:40px;
+    padding-top:40px;
+    border-top:1px solid var(--line);
+  }
+  .hero-pull q{
+    font-family:var(--serif);
+    font-size: clamp(24px, 2.6vw, 36px);
+    line-height:1.25; font-weight:300;
+    font-style:italic;
+    max-width:30ch;
+    quotes:"“" "”";
+  }
+  .hero-pull q em{ color:var(--accent); font-weight:400; }
+  .hero-pull .sig{ text-align:right; }
+
+  /* ============ SECTION CHROME ============ */
+  .section{
+    padding: 96px 0;
+    border-bottom:1px solid var(--line);
+    position:relative;
+  }
+  .sec-head{
+    display:grid; grid-template-columns: 200px 1fr;
+    gap:40px; align-items:baseline;
+    margin-bottom:56px;
+  }
+  .sec-label{
+    font-family:var(--mono); font-size:11px; letter-spacing:0.14em; text-transform:uppercase; color:var(--muted);
+    padding-top:6px;
+    border-top:1px solid var(--ink);
+    display:inline-block;
+    width:fit-content;
+  }
+  .sec-title{
+    font-family:var(--serif); font-weight:300;
+    font-size: clamp(32px, 4vw, 52px);
+    line-height:1.08; letter-spacing:-0.015em;
+    margin:0; max-width:22ch;
+  }
+  .sec-title em{ font-style:italic; color:var(--accent); }
+
+  /* ============ PROBLEM / THREE LENSES ============ */
+  .lenses{
+    display:grid; grid-template-columns: repeat(3, 1fr);
+    border-top:1px solid var(--line);
+    border-left:1px solid var(--line);
+  }
+  .lens{
+    border-right:1px solid var(--line);
+    border-bottom:1px solid var(--line);
+    padding:28px;
+    min-height:280px;
+    display:flex; flex-direction:column; gap:16px;
+    position:relative;
+    background:var(--bg);
+    transition: background .2s ease;
+  }
+  .lens:hover{ background:var(--bg-2); }
+  .lens .idx{
+    font-family:var(--mono); font-size:11px; letter-spacing:0.1em;
+    color:var(--muted);
+    display:flex; justify-content:space-between;
+  }
+  .lens .idx .tick{ color:var(--accent); }
+  .lens h3{
+    font-family:var(--serif); font-weight:400;
+    font-size:24px; line-height:1.2; letter-spacing:-0.01em;
+    margin:0;
+  }
+  .lens p{
+    font-size:14.5px; line-height:1.6; color:var(--ink-2); margin:0;
+  }
+  .lens .read{
+    margin-top:auto; font-family:var(--mono); font-size:11px; letter-spacing:0.08em;
+    color:var(--muted); text-transform:uppercase;
+  }
+  .lens .read b{ color:var(--ink); font-weight:500; }
+
+  .problem-lede{
+    font-family:var(--serif); font-size: clamp(22px, 2.2vw, 30px);
+    line-height:1.35; font-weight:300; color:var(--ink-2);
+    max-width:58ch; margin: 0 0 48px;
+  }
+
+  /* ============ VENN ============ */
+  .venn-wrap{
+    margin-top:72px;
+    display:grid; grid-template-columns: 1.1fr 1fr; gap:56px;
+    align-items:center;
+    border-top:1px solid var(--line);
+    padding-top:56px;
+  }
+  .venn{
+    aspect-ratio: 1 / 1;
+    width:100%;
+    max-width:560px;
+    position:relative;
+  }
+  .venn-caption h4{
+    font-family:var(--serif); font-weight:400;
+    font-size:28px; line-height:1.2; margin:0 0 18px; letter-spacing:-0.01em;
+  }
+  .venn-caption h4 em{ color:var(--accent); font-style:italic; }
+  .venn-caption p{ font-size:15px; line-height:1.65; color:var(--ink-2); max-width:46ch; }
+  .venn-legend{
+    margin-top:28px;
+    display:grid; gap:12px;
+    font-family:var(--mono); font-size:11px; letter-spacing:0.06em; text-transform:uppercase;
+  }
+  .venn-legend .row{ display:grid; grid-template-columns: 14px 1fr; gap:12px; align-items:center; color:var(--muted); }
+  .venn-legend .sw{ width:12px; height:12px; border:1px solid var(--ink); }
+
+  /* ============ ORIGIN ============ */
+  .origin{
+    display:grid; grid-template-columns: 1fr 1fr; gap:64px;
+  }
+  .origin .prose p{
+    font-family:var(--serif); font-size:18px; line-height:1.6;
+    color:var(--ink-2); font-weight:300;
+    max-width:44ch;
+    margin:0 0 20px;
+  }
+  .origin .prose p:first-child::first-letter{
+    font-family:var(--serif); font-weight:400;
+    font-size:64px; line-height:0.9; float:left;
+    padding:6px 10px 0 0; color:var(--accent);
+  }
+  .origin .timeline{
+    border-left:1px solid var(--line);
+    padding-left:32px;
+  }
+  .tl-head{
+    display:grid; grid-template-columns: 72px 1fr 1fr;
+    gap:20px; padding-bottom:10px;
+    border-bottom:1px solid var(--ink);
+    font-family:var(--mono); font-size:10.5px; letter-spacing:0.1em; text-transform:uppercase; color:var(--muted);
+  }
+  .tl-head .hR{ color:var(--ink); }
+  .tl-head .hR::before{ content:"◼ "; color:var(--accent); }
+  .tl-head .hD::before{ content:"◇ "; color:var(--muted); }
+  .tl-row{
+    display:grid; grid-template-columns: 72px 1fr 1fr;
+    gap:20px; padding:16px 0;
+    border-bottom:1px dashed var(--line);
+  }
+  .tl-row:last-child{ border-bottom:none; }
+  .tl-row .y{ font-family:var(--mono); font-size:11px; letter-spacing:0.06em; color:var(--muted); padding-top:2px; }
+  .tl-row .t{ font-size:13.5px; line-height:1.55; color:var(--ink-2); }
+  .tl-row .t b{ color:var(--ink); font-weight:500; font-family:var(--sans); display:block; margin-bottom:4px; font-size:13px; letter-spacing:0.01em; }
+  .tl-row .d{ font-size:13.5px; line-height:1.55; color:var(--muted); font-family:var(--serif); font-style:italic; font-weight:300; border-left:1px solid var(--line); padding-left:16px; }
+  .tl-note{
+    margin-top:28px; padding-top:20px; border-top:1px solid var(--line);
+    font-family:var(--mono); font-size:11px; letter-spacing:0.04em; color:var(--muted);
+    line-height:1.7; text-transform:none;
+  }
+  .tl-note b{ color:var(--ink); font-family:var(--sans); font-weight:500; letter-spacing:0; }
+  .tl-note .tag{
+    display:inline-block; padding:2px 8px; border:1px solid var(--line-2);
+    margin-right:6px; font-size:10px; letter-spacing:0.08em; text-transform:uppercase;
+  }
+
+  /* ============ PERSON ============ */
+  .person{
+    display:grid; grid-template-columns: 380px 1fr; gap:64px; align-items:start;
+  }
+  .portrait{
+    aspect-ratio: 4/5;
+    background:
+      repeating-linear-gradient(135deg, var(--bg-2) 0 12px, var(--bg) 12px 24px);
+    border:1px solid var(--line);
+    position:relative;
+    display:grid; place-items:center;
+    overflow:hidden;
+  }
+  .portrait .ph{
+    font-family:var(--mono); font-size:11px; letter-spacing:0.08em; color:var(--muted); text-transform:uppercase;
+    text-align:center; padding:24px;
+    display:flex; flex-direction:column; align-items:center; gap:18px;
+    line-height:1.5;
+  }
+  .portrait .ph b{
+    display:block; color:var(--ink); font-family:var(--serif); font-style:italic;
+    font-weight:400; font-size:22px; line-height:1.15; letter-spacing:-0.01em;
+    text-transform:none; max-width:14ch;
+  }
+  .portrait::after{
+    content:""; position:absolute; inset:12px; border:1px solid var(--line-2);
+    pointer-events:none;
+  }
+
+  .person h3{
+    font-family:var(--serif); font-weight:300;
+    font-size: clamp(36px, 3.6vw, 52px);
+    line-height:1.02; letter-spacing:-0.015em;
+    margin:0 0 8px;
+  }
+  .person .role{
+    font-family:var(--mono); font-size:11px; letter-spacing:0.12em; text-transform:uppercase;
+    color:var(--muted); margin-bottom:28px;
+  }
+  .person p{
+    font-family:var(--serif); font-size:18px; line-height:1.6; font-weight:300;
+    color:var(--ink-2); max-width:52ch; margin:0 0 18px;
+  }
+  .stats{
+    margin-top:40px;
+    display:grid; grid-template-columns: repeat(3, 1fr);
+    border-top:1px solid var(--ink);
+  }
+  .stat{
+    padding:20px 0; padding-right:24px;
+    border-right:1px solid var(--line);
+  }
+  .stat:last-child{ border-right:none; }
+  .stat .n{ font-family:var(--serif); font-size:44px; line-height:1; font-weight:300; letter-spacing:-0.02em; }
+  .stat .n sup{ font-size:16px; color:var(--accent); font-family:var(--mono); font-weight:400; margin-left:2px; }
+  .stat .l{ font-family:var(--mono); font-size:10.5px; letter-spacing:0.1em; text-transform:uppercase; color:var(--muted); margin-top:10px; }
+
+  /* ============ METHOD ============ */
+  .method{
+    display:grid; grid-template-columns: repeat(4, 1fr);
+    border-left:1px solid var(--line);
+    border-top:1px solid var(--line);
+  }
+  .step{
+    border-right:1px solid var(--line);
+    border-bottom:1px solid var(--line);
+    padding:32px 28px;
+    min-height:260px;
+    display:flex; flex-direction:column; gap:16px;
+    background:var(--bg);
+  }
+  .step .no{
+    font-family:var(--mono); font-size:11px; letter-spacing:0.1em; color:var(--muted);
+    display:flex; justify-content:space-between; align-items:center;
+  }
+  .step .no b{ font-family:var(--serif); color:var(--ink); font-size:22px; font-weight:400; font-style:italic; }
+  .step h4{ font-family:var(--serif); font-weight:400; font-size:20px; line-height:1.25; margin:0; letter-spacing:-0.01em; }
+  .step p{ font-size:14px; line-height:1.6; color:var(--ink-2); margin:0; }
+  .step .icon{ height:28px; width:28px; border:1px solid var(--ink); display:grid; place-items:center; }
+
+  /* ============ CONTACT ============ */
+  .contact{
+    background:var(--ink);
+    color:var(--bg);
+    padding: 96px 0;
+    border-top:1px solid var(--ink);
+    border-bottom:1px solid var(--ink);
+  }
+  .contact .sec-label{ color:var(--bg); border-top-color:var(--bg); }
+  .contact h2{
+    font-family:var(--serif); font-weight:300;
+    font-size: clamp(36px, 4.5vw, 64px);
+    line-height:1.04; letter-spacing:-0.015em;
+    margin:0 0 24px; max-width:22ch;
+  }
+  .contact h2 em{ color:var(--accent); font-style:italic; }
+  .contact .lede{
+    font-family:var(--serif); font-size:20px; line-height:1.5; font-weight:300;
+    color:color-mix(in srgb, var(--bg) 80%, transparent);
+    max-width:52ch;
+  }
+  .channels{
+    margin-top:56px;
+    display:grid; grid-template-columns: 1fr 1fr;
+    border-top:1px solid color-mix(in srgb, var(--bg) 25%, transparent);
+  }
+  .ch{
+    padding:28px 0; padding-right:28px;
+    border-right:1px solid color-mix(in srgb, var(--bg) 25%, transparent);
+    display:grid; grid-template-columns: 120px 1fr auto; gap:24px; align-items:center;
+  }
+  .ch:last-child{ border-right:none; padding-left:28px; padding-right:0; }
+  .ch .lbl{ font-family:var(--mono); font-size:11px; letter-spacing:0.12em; text-transform:uppercase; color:color-mix(in srgb, var(--bg) 60%, transparent); }
+  .ch .val{ font-family:var(--serif); font-size:22px; font-weight:300; letter-spacing:-0.01em; }
+  .ch .arr{ font-family:var(--mono); font-size:14px; color:var(--accent); }
+  .ch:hover .val{ color:var(--accent); }
+
+  .fwd{
+    margin-top:48px; padding-top:24px;
+    border-top:1px solid color-mix(in srgb, var(--bg) 25%, transparent);
+    font-size:14px; color:color-mix(in srgb, var(--bg) 60%, transparent);
+    max-width:60ch;
+  }
+
+  /* ============ FOOTER ============ */
+  footer{
+    padding:48px 0 32px;
+    font-family:var(--mono); font-size:11px; letter-spacing:0.08em;
+    color:var(--muted);
+  }
+  footer .row{ display:grid; grid-template-columns: 1fr auto auto; gap:24px; align-items:center; }
+  footer .dis{ margin-top:24px; max-width:80ch; line-height:1.6; text-transform:none; letter-spacing:0.02em; font-size:11.5px; }
+
+  /* ============ TWEAKS PANEL ============ */
+  #tweaks{
+    position:fixed; right:20px; bottom:20px; z-index:999;
+    background:var(--bg); border:1px solid var(--ink); padding:16px;
+    width:280px;
+    display:none;
+    font-family:var(--mono); font-size:11px; letter-spacing:0.06em;
+    box-shadow: 0 12px 40px #0003;
+  }
+  #tweaks.on{ display:block; }
+  #tweaks h5{ margin:0 0 10px; font-family:var(--mono); font-size:11px; letter-spacing:0.1em; text-transform:uppercase; color:var(--muted); }
+  #tweaks .group{ margin-bottom:16px; }
+  #tweaks .swatches{ display:grid; grid-template-columns: repeat(4, 1fr); gap:6px; }
+  #tweaks .sw{
+    aspect-ratio:1; border:1px solid var(--line-2); cursor:pointer; position:relative;
+  }
+  #tweaks .sw.on{ outline:2px solid var(--ink); outline-offset:2px; }
+  #tweaks .sw[data-t="graphite"]{ background: oklch(0.30 0.01 250); }
+  #tweaks .sw[data-t="oxblood"]{ background: oklch(0.42 0.09 30); }
+  #tweaks .sw[data-t="prussian"]{ background: oklch(0.38 0.07 245); }
+  #tweaks .sw[data-t="ink"]{ background: #0E0F10; }
+  #tweaks .opts{ display:grid; grid-template-columns: repeat(3,1fr); gap:6px; }
+  #tweaks .opt{
+    padding:8px 6px; border:1px solid var(--line-2); text-align:center; cursor:pointer;
+    text-transform:uppercase;
+  }
+  #tweaks .opt.on{ background:var(--ink); color:var(--bg); border-color:var(--ink); }
+  #tweaks .lbl{ color:var(--muted); }
+
+  /* ============ INDICADOR AUSENTE (§01) ============ */
+  .gauge{
+    margin-top:56px;
+    border:1px solid var(--line);
+    background: var(--bg-2);
+    padding: 32px;
+  }
+  .gauge h3{
+    font-family:var(--serif); font-weight:400; font-size:24px; letter-spacing:-0.01em;
+    margin:0 0 24px;
+  }
+  .gauge h3 em{ font-style:italic; color:var(--accent); }
+  .indicators{
+    display:grid; grid-template-columns: repeat(6, 1fr); gap:0;
+    border-top:1px solid var(--line); border-left:1px solid var(--line);
+  }
+  .ind{
+    border-right:1px solid var(--line);
+    border-bottom:1px solid var(--line);
+    padding:16px;
+    font-family:var(--mono); font-size:11px; letter-spacing:0.08em; text-transform:uppercase;
+    color:var(--muted);
+    background:var(--bg);
+    min-height:72px;
+    display:flex; align-items:center;
+  }
+  .ind.absent{
+    background:var(--ink); color:var(--bg);
+    border-color:var(--ink);
+    position:relative;
+  }
+  .ind.absent::before{ content:"◈"; color:var(--accent); margin-right:8px; }
+  .gauge .caption{
+    margin-top:24px;
+    display:grid; grid-template-columns: 200px 1fr; gap:32px;
+  }
+  .gauge .caption .lbl{ font-family:var(--mono); font-size:11px; letter-spacing:0.1em; text-transform:uppercase; color:var(--muted); }
+  .gauge .caption p{ font-family:var(--serif); font-size:17px; line-height:1.55; color:var(--ink-2); margin:0; max-width:64ch; font-weight:300; }
+
+  /* ============ MICROFÓRMULA (§02 sub) ============ */
+  .formula{
+    margin-top:64px;
+    background:var(--bg-2);
+    padding:40px;
+    border:1px solid var(--line);
+    display:grid; grid-template-columns: 1fr 1fr; gap:48px;
+    align-items:center;
+  }
+  .formula .left .label{ font-family:var(--mono); font-size:11px; letter-spacing:0.12em; text-transform:uppercase; color:var(--muted); margin-bottom:16px; }
+  .formula .left h3{
+    font-family:var(--serif); font-weight:300; font-size: clamp(24px, 2.4vw, 32px);
+    line-height:1.2; letter-spacing:-0.015em; margin:0 0 14px;
+  }
+  .formula .left h3 em{ font-style:italic; color:var(--accent); }
+  .formula .left p{ font-family:var(--serif); font-size:16px; line-height:1.55; color:var(--ink-2); font-weight:300; max-width:42ch; margin:0; }
+  .equation{
+    background:var(--bg);
+    border:1px solid var(--ink);
+    padding:28px 24px;
+    display:flex; flex-direction:column; gap:18px;
+  }
+  .equation .eq{
+    font-family:var(--serif); font-size:20px; line-height:1.4; letter-spacing:-0.005em;
+    color:var(--ink); font-weight:400;
+  }
+  .equation .eq b{ font-weight:500; color:var(--accent); }
+  .equation .eq .op{ font-family:var(--mono); font-size:16px; color:var(--muted); margin:0 6px; }
+  .equation hr{ border:none; height:1px; background:var(--line); margin:0; }
+  .equation .term{ font-family:var(--mono); font-size:11px; letter-spacing:0.08em; text-transform:uppercase; color:var(--muted); }
+  .equation .term b{ color:var(--ink); font-weight:500; }
+  .equation .term span{ display:block; margin-top:6px; font-family:var(--serif); font-size:13.5px; line-height:1.55; text-transform:none; letter-spacing:0; color:var(--ink-2); font-weight:300; }
+
+  /* ============ §03 A DECISÃO (NOVA) ============ */
+  .tension-pull{
+    border-left:3px solid var(--accent);
+    padding:8px 0 8px 28px;
+    margin-bottom:64px;
+    display:grid; grid-template-columns: 1.2fr 1fr; gap:48px; align-items:start;
+  }
+  .tension-pull q{
+    font-family:var(--serif); font-style:italic; font-weight:300;
+    font-size: clamp(24px, 2.6vw, 34px); line-height:1.25; letter-spacing:-0.015em;
+    quotes:"\201C" "\201D"; display:block;
+  }
+  .tension-pull q::before{ content:open-quote; color:var(--accent); }
+  .tension-pull q::after{ content:close-quote; color:var(--accent); }
+  .tension-pull .source{ font-family:var(--mono); font-size:11px; letter-spacing:0.1em; text-transform:uppercase; color:var(--muted); margin-top:18px; }
+  .tension-pull .body p{ font-family:var(--serif); font-size:17px; line-height:1.55; font-weight:300; color:var(--ink-2); margin:0 0 14px; max-width:48ch; }
+  .tension-pull .body p:first-child{ color:var(--ink); }
+  .tension-pull .body p strong{ color:var(--ink); font-weight:500; font-style:italic; }
+
+  .decision-grid{
+    display:grid; grid-template-columns: 1fr 1fr; gap:56px;
+    margin-bottom:48px;
+  }
+  .triangle{ aspect-ratio: 1.1 / 1; width:100%; max-width:480px; margin:0 auto; }
+  .decision-caption h4{
+    font-family:var(--serif); font-weight:300; font-size:28px; line-height:1.2; margin:0 0 16px;
+    letter-spacing:-0.01em;
+  }
+  .decision-caption h4 em{ font-style:italic; color:var(--accent); }
+  .decision-caption p{ font-family:var(--serif); font-size:16px; line-height:1.55; color:var(--ink-2); font-weight:300; max-width:46ch; }
+
+  .three-answers{
+    display:grid; grid-template-columns: repeat(3, 1fr);
+    border-top:1px solid var(--ink);
+    margin-top:32px;
+  }
+  .answer{
+    padding:24px 24px 24px 0;
+    border-right:1px solid var(--line);
+    display:flex; flex-direction:column; gap:12px;
+  }
+  .answer:last-child{ border-right:none; }
+  .answer:not(:first-child){ padding-left:24px; }
+  .answer .head{ display:flex; gap:10px; align-items:baseline; }
+  .answer .num{ font-family:var(--serif); font-style:italic; color:var(--accent); font-size:22px; font-weight:400; }
+  .answer h5{ font-family:var(--serif); font-weight:400; font-size:20px; margin:0; letter-spacing:-0.01em; }
+  .answer .q{ font-family:var(--mono); font-size:11px; letter-spacing:0.08em; text-transform:uppercase; color:var(--muted); }
+  .answer p{ font-size:14px; line-height:1.6; color:var(--ink-2); margin:0; }
+
+  /* ============ RÉGUA RBC ============ */
+  .ruler{
+    margin-top:80px;
+    border-top:1px solid var(--line);
+    padding-top:56px;
+  }
+  .ruler .head{
+    display:grid; grid-template-columns: 200px 1fr;
+    gap:40px; align-items:baseline; margin-bottom:40px;
+  }
+  .ruler h3{
+    font-family:var(--serif); font-weight:300; font-size: clamp(24px, 2.6vw, 34px);
+    line-height:1.15; margin:0; letter-spacing:-0.015em; max-width:24ch;
+  }
+  .ruler h3 em{ font-style:italic; color:var(--accent); }
+  .ruler-bar{
+    display:grid; grid-template-columns: repeat(4, 1fr);
+    border:1px solid var(--ink);
+    height:80px;
+    margin-bottom:24px;
+  }
+  .zone{
+    border-right:1px solid var(--ink);
+    padding:14px 16px;
+    display:flex; flex-direction:column; justify-content:space-between;
+  }
+  .zone:last-child{ border-right:none; }
+  .zone[data-z="ok"]{ background: color-mix(in srgb, oklch(0.55 0.08 150) 12%, var(--bg)); }
+  .zone[data-z="warn"]{ background: color-mix(in srgb, oklch(0.65 0.13 70) 18%, var(--bg)); }
+  .zone[data-z="hot"]{ background: color-mix(in srgb, var(--accent) 18%, var(--bg)); }
+  .zone[data-z="break"]{ background: var(--ink); color:var(--bg); }
+  .zone .top{ font-family:var(--mono); font-size:10.5px; letter-spacing:0.1em; text-transform:uppercase; }
+  .zone .name{ font-family:var(--serif); font-size:17px; font-weight:400; letter-spacing:-0.005em; font-style:italic; }
+  .zone .range{ font-family:var(--mono); font-size:10.5px; letter-spacing:0.06em; text-transform:uppercase; opacity:0.85; }
+  .ruler-legend{
+    display:grid; grid-template-columns: repeat(4, 1fr); gap:24px;
+    margin-top:24px;
+  }
+  .ruler-legend .item{ font-size:13.5px; line-height:1.55; color:var(--ink-2); }
+  .ruler-legend .item b{ display:block; font-family:var(--mono); font-size:11px; letter-spacing:0.08em; text-transform:uppercase; color:var(--ink); margin-bottom:6px; }
+  .ruler-note{
+    margin-top:28px; padding-top:20px; border-top:1px solid var(--line);
+    font-family:var(--mono); font-size:11px; line-height:1.7; color:var(--muted); letter-spacing:0.04em; text-transform:none;
+    max-width:80ch;
+  }
+
+  /* ============ DISTINÇÃO METODOLÓGICA (§04 sub) ============ */
+  .distinction{
+    margin-top:48px;
+    display:grid; grid-template-columns: repeat(3, 1fr);
+    border-top:1px solid var(--ink);
+    border-left:1px solid var(--line);
+  }
+  .dist{
+    border-right:1px solid var(--line);
+    border-bottom:1px solid var(--line);
+    padding:28px 24px;
+    background:var(--bg);
+    display:flex; flex-direction:column; gap:12px;
+  }
+  .dist:last-child{ border-right:none; }
+  .dist .label{ font-family:var(--mono); font-size:11px; letter-spacing:0.12em; text-transform:uppercase; color:var(--muted); display:flex; gap:10px; align-items:center; }
+  .dist .label::before{ content:""; width:14px; height:14px; border:1px solid var(--ink); display:inline-block; }
+  .dist[data-d="ret"] .label::before{ background:var(--accent); border-color:var(--accent); }
+  .dist[data-d="der"] .label::before{ background:var(--ink); }
+  .dist[data-d="cov"] .label::before{ background:var(--bg); }
+  .dist h4{ font-family:var(--serif); font-weight:400; font-size:22px; line-height:1.2; margin:0; letter-spacing:-0.01em; }
+  .dist .question{ font-family:var(--serif); font-style:italic; font-size:15px; line-height:1.5; color:var(--ink-2); font-weight:300; }
+  .dist p{ font-size:14px; line-height:1.6; color:var(--ink-2); margin:0; }
+  .dist .pull{
+    margin-top:auto; font-family:var(--mono); font-size:11px; letter-spacing:0.08em; text-transform:uppercase; color:var(--muted);
+    padding-top:14px; border-top:1px solid var(--line);
+  }
+  .dist .pull b{ color:var(--ink); font-weight:500; }
+  .distinction-coda{
+    margin-top:32px;
+    font-family:var(--serif); font-style:italic; font-weight:300;
+    font-size:18px; line-height:1.5; color:var(--ink-2);
+    max-width:64ch;
+    border-left:1px solid var(--accent); padding-left:20px;
+  }
+
+  /* ============ 5 ENTREGAS (§06 sub) ============ */
+  .deliverables{
+    margin-top:64px;
+    border-top:1px solid var(--line);
+    padding-top:48px;
+  }
+  .deliverables-head{
+    display:grid; grid-template-columns: 200px 1fr;
+    gap:40px; margin-bottom:32px;
+  }
+  .deliverables-head h3{
+    font-family:var(--serif); font-weight:300; font-size: clamp(22px, 2.4vw, 30px);
+    line-height:1.15; margin:0; letter-spacing:-0.015em; max-width:34ch;
+  }
+  .deliverables-head h3 em{ font-style:italic; color:var(--accent); }
+  .deliverables-grid{
+    display:grid; grid-template-columns: repeat(5, 1fr);
+    border-top:1px solid var(--ink); border-left:1px solid var(--line);
+  }
+  .deliv{
+    border-right:1px solid var(--line);
+    border-bottom:1px solid var(--line);
+    padding:22px 18px;
+    display:flex; flex-direction:column; gap:10px;
+    background:var(--bg);
+    min-height:200px;
+  }
+  .deliv:last-child{ border-right:none; }
+  .deliv .no{ font-family:var(--serif); font-style:italic; font-size:22px; color:var(--accent); font-weight:400; }
+  .deliv .kind{ font-family:var(--mono); font-size:10px; letter-spacing:0.12em; text-transform:uppercase; color:var(--muted); }
+  .deliv h5{ font-family:var(--serif); font-weight:400; font-size:17px; line-height:1.2; margin:0; letter-spacing:-0.005em; }
+  .deliv p{ font-size:12.5px; line-height:1.55; color:var(--ink-2); margin:0; }
+
+  /* ============ SÍNTESE + PERGUNTA (§07 antes contato) ============ */
+  .synthesis{
+    padding: 80px 0;
+    background:var(--bg-2);
+    border-bottom:1px solid var(--line);
+  }
+  .synthesis .wrap{ display:grid; grid-template-columns: 200px 1fr; gap:40px; align-items:baseline; }
+  .synthesis h2{
+    font-family:var(--serif); font-weight:300;
+    font-size: clamp(32px, 4vw, 52px);
+    line-height:1.1; letter-spacing:-0.015em;
+    margin:0 0 28px; max-width:24ch;
+  }
+  .synthesis h2 em{ font-style:italic; color:var(--accent); }
+  .synthesis .question-bridge{
+    margin-top:32px; padding-top:28px; border-top:1px solid var(--line);
+    font-family:var(--serif); font-weight:300; font-size: clamp(22px, 2.4vw, 30px);
+    line-height:1.3; font-style:italic; max-width:34ch; color:var(--ink-2);
+  }
+  .synthesis .question-bridge em{ color:var(--accent); font-style:italic; }
+  .synthesis .bridge-note{
+    font-family:var(--mono); font-size:11px; letter-spacing:0.08em; text-transform:uppercase; color:var(--muted);
+    margin-top:14px;
+  }
+
+  /* ============ RESPONSIVE ============ */
+  @media (max-width: 900px){
+    .hero-grid, .origin, .person, .venn-wrap, .contact .channels, .formula, .decision-grid, .tension-pull, .synthesis .wrap{ grid-template-columns: 1fr; gap:32px; }
+    .hero .right{ border-left:none; padding-left:0; border-top:1px solid var(--line); padding-top:32px; }
+    .sec-head, .ruler .head, .deliverables-head{ grid-template-columns:1fr; gap:16px; }
+    .lenses, .distinction, .three-answers{ grid-template-columns: 1fr; }
+    .three-answers .answer:not(:first-child){ padding-left:0; padding-top:20px; border-top:1px solid var(--line); border-right:none; }
+    .three-answers .answer{ border-right:none; }
+    .method, .deliverables-grid{ grid-template-columns: 1fr 1fr; }
+    .ch{ grid-template-columns: 1fr; gap:6px; padding:24px 0 !important; border-right:none; border-bottom:1px solid color-mix(in srgb, var(--bg) 25%, transparent); }
+    .stats{ grid-template-columns: 1fr 1fr; }
+    .indicators{ grid-template-columns: repeat(2, 1fr); }
+    .ruler-bar{ grid-template-columns: 1fr 1fr; height:auto; }
+    .ruler-legend{ grid-template-columns: 1fr 1fr; }
+    .formula{ padding:28px 24px; }
+  }
+</style>
+</head>
+<body data-theme="oxblood">
+
+<!-- ========== NAV ========== -->
+<header class="nav">
+  <div class="wrap nav-in">
+    <a class="brand" href="#topo">
+      <span class="mark"><b>ER</b></span>
+      <span class="name">Engenharia <em>da</em> Retenção</span>
+    </a>
+    <div class="meta"><span><span class="dot"></span>Disponível para conversas · 2026</span></div>
+    <div class="lang">
+      <button class="on">PT</button><button>EN</button>
+    </div>
+    <a class="cta" href="#contato">Conversa inicial</a>
+  </div>
+</header>
+
+<main id="topo">
+
+<!-- ========== HERO ========== -->
+<section class="hero">
+  <div class="wrap">
+    <div class="hero-eyebrow">
+      <span class="mono">§ 01 — Tese</span>
+      <span class="rule"></span>
+      <span class="mono">SP · BR</span>
+    </div>
+
+    <div class="hero-grid">
+      <div>
+        <h1>O risco já está<br>no <em>balanço.</em></h1>
+        <p class="lede">A questão é se ele foi decidido ou herdado.</p>
+      </div>
+      <div class="right">
+        <div class="tag">Leitura integrada · finanças · transferência · engenharia</div>
+        <p class="body">Risco é inerente a qualquer operação. Toda empresa carrega risco no balanço. A pergunta que faz diferença é: quanto desse risco foi efetivamente decidido? Quanto sobrou depois que a engenharia fez o que podia e a transferência cobriu o que cabia?</p>
+        <p class="body"><b style="font-weight:500">Engenharia da Retenção</b> é a disciplina que ocupa esse espaço. Mede, modela e governa a parcela de risco que a empresa efetivamente retém, integrando as três leituras em uma única agenda de decisão de capital.</p>
+      </div>
+    </div>
+
+    <!-- INDICADOR AUSENTE (Booklet P3) -->
+    <div class="gauge">
+      <h3>O CFO domina os números do balanço. Falta um indicador que dê nome ao risco que esse balanço já <em>carrega.</em></h3>
+      <div class="indicators">
+        <div class="ind">EBITDA</div>
+        <div class="ind">Alavancagem</div>
+        <div class="ind">WACC</div>
+        <div class="ind">Margem Líquida</div>
+        <div class="ind">Headroom de Covenant</div>
+        <div class="ind absent">Capacidade de Retenção</div>
+      </div>
+      <div class="caption">
+        <div class="lbl">Indicador ausente</div>
+        <p>Quanto capital o balanço pode comprometer com um evento adverso antes de disparar restrição de caixa, violação de covenant ou necessidade de aporte. Não é um indicador de seguro. É um indicador financeiro que ninguém apresentou.</p>
+      </div>
+    </div>
+
+    <div class="hero-pull">
+      <q>Quanto da retenção que hoje está no seu balanço foi <em>realmente decidida?</em></q>
+      <div class="sig mono">W.Q. · Fig. 01</div>
+    </div>
+  </div>
+</section>
+
+<!-- ========== PROBLEM / THREE LENSES ========== -->
+<section class="section">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="sec-label">§ 02 — O Problema</span>
+      <h2 class="sec-title">A empresa já lê o risco. Só que lê em <em>três idiomas</em> que não se falam.</h2>
+    </div>
+
+    <p class="problem-lede">A transferência de risco enxerga o que sai do balanço. Finanças enxergam o que o balanço suporta. Engenharia enxerga o que pode acontecer. Cada leitura é competente no que faz. O que muda tudo é quando elas se cruzam.</p>
+
+    <div class="lenses">
+      <div class="lens">
+        <div class="idx"><span>A · Transferência de risco</span><span class="tick">◼</span></div>
+        <h3>O que sai do balanço.</h3>
+        <p>Apólice, limite, retenção contratada. A mesa olha para a cobertura e para o prêmio. Ótima leitura do que foi cedido ao mercado.</p>
+        <div class="read">Leitura: <b>Contratual</b></div>
+      </div>
+      <div class="lens">
+        <div class="idx"><span>B · Finanças</span><span class="tick">◼</span></div>
+        <h3>O que o balanço suporta.</h3>
+        <p>Capital, liquidez, covenants. O CFO lê exposição à volatilidade e ao custo de choque. Ótima leitura da capacidade de absorção.</p>
+        <div class="read">Leitura: <b>Patrimonial</b></div>
+      </div>
+      <div class="lens">
+        <div class="idx"><span>C · Engenharia</span><span class="tick">◼</span></div>
+        <h3>O que pode acontecer.</h3>
+        <p>Cenários, severidade, probabilidade. A planta lê modo de falha e custo da perda. Ótima leitura do evento técnico.</p>
+        <div class="read">Leitura: <b>Probabilística</b></div>
+      </div>
+    </div>
+
+    <!-- VENN -->
+    <div class="venn-wrap">
+      <div class="venn">
+        <svg viewBox="0 0 600 600" width="100%" height="100%" aria-label="Diagrama de Venn: três perguntas da retenção">
+          <!-- grid -->
+          <g stroke="currentColor" stroke-opacity="0.08" stroke-width="1">
+            <line x1="0" y1="150" x2="600" y2="150"/>
+            <line x1="0" y1="300" x2="600" y2="300"/>
+            <line x1="0" y1="450" x2="600" y2="450"/>
+            <line x1="150" y1="0" x2="150" y2="600"/>
+            <line x1="300" y1="0" x2="300" y2="600"/>
+            <line x1="450" y1="0" x2="450" y2="600"/>
+          </g>
+          <!-- frame labels -->
+          <g font-family="JetBrains Mono, monospace" font-size="10" fill="currentColor" opacity="0.45" letter-spacing="1">
+            <text x="20" y="20">FIG. 02 — FRONTEIRA DA RETENÇÃO</text>
+            <text x="20" y="582">ERE = ENGENHARIA ∩ TRANSFERÊNCIA ∩ FINANÇAS</text>
+          </g>
+
+          <!-- circles -->
+          <g fill="var(--accent)" fill-opacity="0.10" stroke="var(--accent)" stroke-width="1.25">
+            <circle cx="230" cy="240" r="150"/>
+            <circle cx="370" cy="240" r="150"/>
+            <circle cx="300" cy="370" r="150"/>
+          </g>
+
+          <!-- labels -->
+          <g font-family="Source Serif 4, serif" font-weight="400" font-style="italic" font-size="18" fill="currentColor">
+            <text x="110" y="120" text-anchor="middle">
+              <tspan x="110" dy="0">quanto uma perda</tspan>
+              <tspan x="110" dy="22">relevante pode custar</tspan>
+            </text>
+            <text x="490" y="120" text-anchor="middle">
+              <tspan x="490" dy="0">quanto dessa perda</tspan>
+              <tspan x="490" dy="22">sai do balanço</tspan>
+            </text>
+            <text x="300" y="540" text-anchor="middle">
+              <tspan x="300" dy="0">quanto a empresa</tspan>
+              <tspan x="300" dy="22">pode absorver</tspan>
+            </text>
+          </g>
+
+          <!-- center -->
+          <g>
+            <circle cx="300" cy="290" r="50" fill="var(--bg)" stroke="var(--accent)" stroke-width="1.5"/>
+            <text x="300" y="282" text-anchor="middle" font-family="Source Serif 4, serif" font-size="13" font-style="italic" fill="var(--accent)">Exposição</text>
+            <text x="300" y="298" text-anchor="middle" font-family="Source Serif 4, serif" font-size="13" font-style="italic" fill="var(--accent)">Retida</text>
+            <text x="300" y="314" text-anchor="middle" font-family="Source Serif 4, serif" font-size="13" font-style="italic" fill="var(--accent)">Efetiva</text>
+          </g>
+
+          <!-- corner ticks -->
+          <g stroke="currentColor" stroke-opacity="0.4" stroke-width="1">
+            <path d="M15 40 L35 40 M25 30 L25 50"/>
+            <path d="M565 40 L585 40 M575 30 L575 50"/>
+            <path d="M15 560 L35 560 M25 550 L25 570"/>
+            <path d="M565 560 L585 560 M575 550 L575 570"/>
+          </g>
+        </svg>
+      </div>
+      <div class="venn-caption">
+        <div class="mono" style="margin-bottom:14px;">FIG. 02 — Fronteira da Retenção</div>
+        <h4>Quando as três leituras se encontram, a retenção deixa de ser consequência da apólice e <em>vira decisão de capital.</em></h4>
+        <p>No centro, a parcela de risco que a empresa efetivamente carrega depois da engenharia, depois da transferência, dentro da capacidade de absorção do balanço.</p>
+        <div class="venn-legend">
+          <div class="row"><span class="sw" style="background: color-mix(in srgb, var(--accent) 30%, var(--bg))"></span>A ∩ B · modelado, mas não transferido</div>
+          <div class="row"><span class="sw" style="background: color-mix(in srgb, var(--accent) 45%, var(--bg))"></span>A ∩ C · possível, mas não absorvido</div>
+          <div class="row"><span class="sw" style="background: color-mix(in srgb, var(--accent) 45%, var(--bg))"></span>B ∩ C · contratado, mas não calibrado</div>
+          <div class="row" style="color:var(--ink); font-weight:500;"><span class="sw" style="background: color-mix(in srgb, var(--accent) 60%, var(--bg))"></span>A ∩ B ∩ C · Exposição Retida Efetiva (ERE)</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- MICROFÓRMULA (Booklet P7) -->
+    <div class="formula">
+      <div class="left">
+        <div class="label">ERE · Exposição Retida Efetiva</div>
+        <h3>O que <em>sobra</em> na empresa depois da resposta contratual.</h3>
+        <p>Cobertura no papel não é caixa no dia da perda. A ERE faz a leitura do que sobra em pé na empresa quando a apólice termina de devolver o que tinha de devolver.</p>
+      </div>
+      <div class="equation">
+        <div class="eq"><b>ERE</b><span class="op">=</span>PML<sub style="font-size:13px;">cenário crítico</sub><span class="op">−</span>Recuperação Efetiva</div>
+        <hr>
+        <div class="term"><b>PML. Perda Máxima Provável.</b><span>Estimativa de perda em cenário crítico plausível, antes da recuperação efetiva.</span></div>
+        <div class="term"><b>Recuperação Efetiva.</b><span>O que a apólice ou o contrato devolvem em caixa no momento da perda. Já descontados franquias, sublimites, exclusões, atrasos, disputas de cobertura e indisponibilidade de liquidez.</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ========== § 03 — A DECISÃO (NOVA: Tensão + Triângulo + Régua) ========== -->
+<section class="section">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="sec-label">§ 03 — A Decisão</span>
+      <h2 class="sec-title">Três leituras pedem três respostas. As respostas se equilibram <em>entre si.</em></h2>
+    </div>
+
+    <!-- TENSÃO (Booklet P13) como pull-quote de abertura -->
+    <div class="tension-pull">
+      <div>
+        <q>A indenização recompõe o ativo em quatorze meses. Quem paga a folha durante esse tempo?</q>
+        <div class="source">Pergunta recorrente em mesa de CFO</div>
+      </div>
+      <div class="body">
+        <p>Cobertura contratada não é caixa disponível no dia da perda.</p>
+        <p>Entre o evento e a indenização há um intervalo. Pode durar meses. Pode durar mais que um ano. Durante esse intervalo a operação continua. As folhas continuam. Os contratos continuam. <strong>Os covenants continuam.</strong></p>
+        <p>A perda patrimonial é recomposta. A liquidez não é. Por isso a decisão de retenção tem dois eixos, não um só.</p>
+      </div>
+    </div>
+
+    <!-- TRIÂNGULO (Booklet P9-10) -->
+    <div class="decision-grid">
+      <div class="triangle">
+        <svg viewBox="0 0 520 480" width="100%" height="100%" aria-label="Triângulo da decisão: reter, transferir, mitigar">
+          <g font-family="JetBrains Mono, monospace" font-size="10" fill="currentColor" opacity="0.45" letter-spacing="1">
+            <text x="20" y="20">FIG. 03 — TRIÂNGULO DA DECISÃO</text>
+            <text x="20" y="465">CADA VÉRTICE = UMA DECISÃO DE CAPITAL</text>
+          </g>
+          <g fill="none" stroke="var(--accent)" stroke-width="1.5">
+            <polygon points="260,80 460,400 60,400" fill="var(--accent)" fill-opacity="0.06"/>
+          </g>
+          <g>
+            <circle cx="260" cy="80" r="42" fill="var(--bg)" stroke="var(--accent)" stroke-width="1.5"/>
+            <circle cx="460" cy="400" r="42" fill="var(--bg)" stroke="var(--accent)" stroke-width="1.5"/>
+            <circle cx="60" cy="400" r="42" fill="var(--bg)" stroke="var(--accent)" stroke-width="1.5"/>
+          </g>
+          <g>
+            <circle cx="260" cy="293" r="58" fill="var(--bg)" stroke="var(--ink)" stroke-width="1"/>
+            <text x="260" y="287" text-anchor="middle" font-family="Source Serif 4, serif" font-size="13" font-style="italic" fill="var(--ink)">Fronteira</text>
+            <text x="260" y="303" text-anchor="middle" font-family="Source Serif 4, serif" font-size="13" font-style="italic" fill="var(--ink)">Decidida</text>
+          </g>
+          <g font-family="Source Serif 4, serif" font-style="italic" font-size="20" fill="var(--accent)" font-weight="500">
+            <text x="260" y="86" text-anchor="middle">Reter</text>
+            <text x="460" y="406" text-anchor="middle">Transferir</text>
+            <text x="60" y="406" text-anchor="middle">Mitigar</text>
+          </g>
+        </svg>
+      </div>
+      <div class="decision-caption">
+        <div class="mono" style="margin-bottom:14px;">FIG. 03 — Triângulo da Decisão</div>
+        <h4>A fronteira entre as três respostas é uma <em>decisão de capital.</em></h4>
+        <p>Calibrá-la é o trabalho da Engenharia da Retenção. Cada vértice tem racional próprio. Cada movimento em um vértice altera o que sobra para os outros dois.</p>
+      </div>
+    </div>
+
+    <div class="three-answers">
+      <div class="answer">
+        <div class="head"><span class="num">01</span><h5>Reter</h5></div>
+        <div class="q">O que fica no balanço, com qual racional?</div>
+        <p>Tamanho calibrado contra a capacidade de absorção. Faixa explícita. Critério registrado. Revisão periódica.</p>
+      </div>
+      <div class="answer">
+        <div class="head"><span class="num">02</span><h5>Transferir</h5></div>
+        <div class="q">O que sai do balanço, de que maneira?</div>
+        <p>Programas de seguro, seguradoras cativas, paramétricos, garantias, contratos. Camada e franquia ajustadas ao que vale ceder.</p>
+      </div>
+      <div class="answer">
+        <div class="head"><span class="num">03</span><h5>Mitigar</h5></div>
+        <div class="q">O que se evita ou se redesenha antes do evento?</div>
+        <p>Engenharia de confiabilidade, redundância, manutenção, controles, segregação, proteção, detecção, resposta. Reduz probabilidade, severidade ou tempo de recuperação.</p>
+      </div>
+    </div>
+
+    <!-- RÉGUA RBC (Booklet P11) -->
+    <div class="ruler">
+      <div class="head">
+        <span class="sec-label" style="margin-top:0;">Capacidade do balanço</span>
+        <h3>A absorção não é um número único. É uma <em>régua.</em></h3>
+      </div>
+
+      <div class="ruler-bar">
+        <div class="zone" data-z="ok">
+          <div class="top">Compatível</div>
+          <div class="name">Adequado</div>
+          <div class="range">ERE &lt; 50% RBC</div>
+        </div>
+        <div class="zone" data-z="warn">
+          <div class="top">Severa</div>
+          <div class="name">Limite de prudência</div>
+          <div class="range">50–100% RBC</div>
+        </div>
+        <div class="zone" data-z="hot">
+          <div class="top">Crítica</div>
+          <div class="name">Crise latente</div>
+          <div class="range">1–2× RBC</div>
+        </div>
+        <div class="zone" data-z="break">
+          <div class="top">Ruptura</div>
+          <div class="name">Inabsorvível</div>
+          <div class="range">&gt; 2× RBC</div>
+        </div>
+      </div>
+
+      <div class="ruler-legend">
+        <div class="item"><b>Compatível</b>O balanço absorve sem ruído operacional. Liquidez e covenants intactos.</div>
+        <div class="item"><b>Severa</b>O balanço suporta com tensão. Pode comprometer agenda de capital ou crescimento.</div>
+        <div class="item"><b>Crítica</b>Aproxima-se do limite. Pode acionar covenants e exigir aporte ou refinanciamento.</div>
+        <div class="item"><b>Ruptura</b>O balanço não comporta. A perda deixa de ser absorvível e vira crise de capital.</div>
+      </div>
+
+      <div class="ruler-note">
+        Faixas indicativas. A calibragem final depende de liquidez, covenants, concentração operacional, ciclo de caixa e apetite de risco. A régua não substitui o julgamento. Estrutura a decisão de capital.
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ========== § 04 — DE ONDE VEM ========== -->
+<section class="section">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="sec-label">§ 04 — De onde vem</span>
+      <h2 class="sec-title">A disciplina nasceu <em>da prática.</em></h2>
+    </div>
+
+    <div class="origin">
+      <div class="prose">
+        <p>Mais de três décadas trabalhando em indústrias de risco elevado deixaram uma constatação clara: a engenharia entregava o relatório de risco para um lado, finanças fechava o balanço por outro, e a transferência de risco era renovada por um terceiro.</p>
+        <p>Cada um fazia bem o seu pedaço. O que faltava era alguém olhando para o espaço <em style="color:var(--accent)">entre os três</em>. Era justamente ali que o risco ficava, dentro do balanço, à espera de uma leitura que juntasse tudo.</p>
+      </div>
+      <div class="timeline">
+        <div class="tl-head">
+          <div>Década</div>
+          <div class="hR">Camada de prática</div>
+          <div class="hD">De-risking possível</div>
+        </div>
+        <div class="tl-row">
+          <div class="y">1990s</div>
+          <div class="t"><b>Operação industrial.</b> Planta, engenharia de confiabilidade, recuperação de incidentes severos.</div>
+          <div class="d">Tirar modos de falha do sistema: redundância, manutenção, salvaguardas de processo.</div>
+        </div>
+        <div class="tl-row">
+          <div class="y">2000s</div>
+          <div class="t"><b>Engenharia de risco.</b> Modelagem de cenários, severidade, probabilidade; ponte com a mesa de underwriting.</div>
+          <div class="d">Modelar para saber quais caudas precisam ser mitigadas, aceitas ou transferidas.</div>
+        </div>
+        <div class="tl-row">
+          <div class="y">2010s</div>
+          <div class="t"><b>Seguros corporativos.</b> Estruturação de programas de transferência, retenção contratada, captives.</div>
+          <div class="d">Redesenhar o mix retenção/transferência: camadas, franquias, captives, paramétricos.</div>
+        </div>
+        <div class="tl-row">
+          <div class="y">2020s</div>
+          <div class="t"><b>Diretoria financeira.</b> Capital, liquidez, custo de choque; retenção como posição patrimonial.</div>
+          <div class="d">Otimizar a estrutura de risco no balanço: o que sai, o que fica, quanto capital absorve.</div>
+        </div>
+        <div class="tl-row">
+          <div class="y">Hoje</div>
+          <div class="t"><b>Engenharia da Retenção.</b> As três leituras reunidas em uma única agenda de decisão.</div>
+          <div class="d">Arquitetura de decisão: quais riscos reter, em que veículo e sob qual regime de de-risking.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- DISTINÇÃO METODOLÓGICA promovida (Booklet P12) -->
+    <div class="distinction">
+      <div class="dist" data-d="ret">
+        <div class="label">Retenção</div>
+        <h4>O mapa.</h4>
+        <div class="question">O que fica no balanço, com qual racional?</div>
+        <p>Tamanho calibrado contra capacidade de absorção. Faixa explícita. Critério registrado. Revisão periódica.</p>
+        <div class="pull"><b>Pergunta:</b> o que reter?</div>
+      </div>
+      <div class="dist" data-d="der">
+        <div class="label">De-risking</div>
+        <h4>O roteiro.</h4>
+        <div class="question">Como a exposição é redesenhada?</div>
+        <p>Mitigação física, transferência contratual, liquidez contingente, garantias, hedges, ajustes de governança. Reorganiza o que cabe em cada alavanca.</p>
+        <div class="pull"><b>Pergunta:</b> como redesenhar?</div>
+      </div>
+      <div class="dist" data-d="cov">
+        <div class="label">Covenants</div>
+        <h4>Os limites.</h4>
+        <div class="question">Quais limites contratuais condicionam a tolerância ao choque?</div>
+        <p>Cláusulas financeiras que não reduzem o evento. Definem quando uma perda deixa de ser absorvível e se transforma em crise de capital. Headroom, gatilhos e violação.</p>
+        <div class="pull"><b>Pergunta:</b> até onde aguenta?</div>
+      </div>
+    </div>
+
+    <p class="distinction-coda">
+      Os três planos não competem. Cada um responde uma pergunta diferente sobre o mesmo balanço. A Engenharia da Retenção articula os três.
+    </p>
+  </div>
+</section>
+
+<!-- ========== § 05 — QUEM CONDUZ ========== -->
+<section class="section">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="sec-label">§ 05 — Quem conduz</span>
+      <h2 class="sec-title">Dois lados da <em>mesma mesa.</em></h2>
+    </div>
+    <div class="person">
+      <div class="portrait" aria-label="Retrato de Waldemir Queiroz">
+        <div class="ph">
+          <b>Waldemir Queiroz</b>
+          [ retrato ]<br>
+          substituir por foto
+        </div>
+      </div>
+      <div>
+        <div class="role">Principal · Engenharia da Retenção</div>
+        <h3>Waldemir Queiroz</h3>
+        <p>Trinta e cinco anos entre operação industrial, engenharia de risco, seguros corporativos e diretoria financeira.</p>
+        <p style="color:var(--ink)">Conduziu recuperações de incidentes severos, estruturou programas de transferência e sentou dos dois lados da mesa: o de quem quantifica o risco e o de quem decide quanto capital alocar.</p>
+        <p>A Engenharia da Retenção é uma leitura técnica de como o risco se reflete no balanço. E de como a empresa pode enxergar, medir e decidir sobre ele.</p>
+
+        <div class="stats">
+          <div class="stat">
+            <div class="n">35<sup>anos</sup></div>
+            <div class="l">Em indústrias de risco elevado</div>
+          </div>
+          <div class="stat">
+            <div class="n">3<sup>leituras</sup></div>
+            <div class="l">Integradas numa só agenda</div>
+          </div>
+          <div class="stat">
+            <div class="n">1<sup>pergunta</sup></div>
+            <div class="l">Quem decidiu a retenção?</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ========== METHOD ========== -->
+<section class="section">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="sec-label">§ 06 — Método</span>
+      <h2 class="sec-title">O primeiro passo não é mudar. <em>É enxergar.</em></h2>
+    </div>
+
+    <p class="problem-lede">Começamos com uma conversa curta, sem preparação prévia. A partir do que já é possível ler de fora sobre a sua operação, mostramos como funciona a leitura integrada de risco, capital e transferência. Se fizer sentido para os dois lados, aprofundamos depois.</p>
+
+    <div class="method">
+      <div class="step">
+        <div class="no"><span>PASSO</span><b>01</b></div>
+        <div class="icon">◐</div>
+        <h4>Leitura de fora</h4>
+        <p>Conversa curta a partir do que já é público. Sem NDA, sem preparação. Testa se há terreno comum.</p>
+      </div>
+      <div class="step">
+        <div class="no"><span>PASSO</span><b>02</b></div>
+        <div class="icon">◑</div>
+        <h4>Diagnóstico</h4>
+        <p>Mapa da exposição relevante. Inventário das três leituras hoje em prática. Onde elas não se cruzam.</p>
+      </div>
+      <div class="step">
+        <div class="no"><span>PASSO</span><b>03</b></div>
+        <div class="icon">◒</div>
+        <h4>Modelagem</h4>
+        <p>PML por cenário. AEL agregada. RBC ajustado por capital, liquidez e covenants. Cálculo de ERE.</p>
+      </div>
+      <div class="step">
+        <div class="no"><span>PASSO</span><b>04</b></div>
+        <div class="icon">●</div>
+        <h4>Decisão</h4>
+        <p>Arquitetura recomendada. O que reter, transferir, mitigar e em qual prioridade. Premissas, limites e gatilhos de revisão registrados e auditáveis.</p>
+      </div>
+    </div>
+
+    <!-- 5 ENTREGAS (Booklet P17) -->
+    <div class="deliverables">
+      <div class="deliverables-head">
+        <span class="sec-label" style="margin-top:0;">Entregas concretas</span>
+        <h3>Cinco saídas claras. Servem como <em>linguagem de decisão</em> entre operações, finanças e transferência de risco.</h3>
+      </div>
+
+      <div class="deliverables-grid">
+        <div class="deliv">
+          <div class="no">01</div>
+          <div class="kind">Mapa</div>
+          <h5>Mapa da exposição relevante</h5>
+          <p>Quais perdas realmente afetam capital, caixa, covenants e continuidade. Filtro de materialidade.</p>
+        </div>
+        <div class="deliv">
+          <div class="no">02</div>
+          <div class="kind">Faixas · PML / AEL</div>
+          <h5>Faixa de perda severa</h5>
+          <p>Cenários críticos com faixas e premissas explícitas. PML para severidade. AEL para custo esperado anual.</p>
+        </div>
+        <div class="deliv">
+          <div class="no">03</div>
+          <div class="kind">Régua · RBC</div>
+          <h5>Capacidade prudencial</h5>
+          <p>RBC ajustado por capital, liquidez, headroom de covenant, concentração operacional e ciclo de caixa.</p>
+        </div>
+        <div class="deliv">
+          <div class="no">04</div>
+          <div class="kind">Métrica · ERE</div>
+          <h5>Exposição Retida Efetiva</h5>
+          <p>Quanto permanece no balanço depois da recuperação efetivamente disponível. Comparação direta com o RBC.</p>
+        </div>
+        <div class="deliv">
+          <div class="no">05</div>
+          <div class="kind">Posição</div>
+          <h5>Arquitetura da decisão</h5>
+          <p>O que reter, o que transferir, o que mitigar e o que revisar periodicamente. Registrada e auditável.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ========== § 07 — SÍNTESE + PERGUNTA (ponte para o contato) ========== -->
+<section class="synthesis">
+  <div class="wrap">
+    <span class="sec-label">§ 07 — Síntese</span>
+    <div>
+      <h2>O risco já está no balanço. A Engenharia da Retenção transforma essa herança em <em>decisão de capital.</em></h2>
+      <div class="question-bridge">
+        <q>Quanto da retenção que hoje está no seu balanço foi <em>realmente decidida?</em></q>
+      </div>
+      <div class="bridge-note">Se essa pergunta não tem resposta clara, esse é exatamente o ponto de partida.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ========== § 08 — CONTATO ========== -->
+<section class="contact" id="contato">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="sec-label">§ 08 — Contato</span>
+      <h2>Escolha o canal que for mais prático <em>para você.</em></h2>
+    </div>
+
+    <p class="lede">Uma conversa inicial dura em média 30 minutos. Sem preparação, sem compromisso. Se fizer sentido para os dois lados, aprofundamos depois.</p>
+
+    <div class="channels">
+      <a class="ch" href="mailto:waldemir@retention.engineering">
+        <span class="lbl">E-mail</span>
+        <span class="val">waldemir@retention.engineering</span>
+        <span class="arr">→</span>
+      </a>
+      <a class="ch" href="https://wa.me/5511993657892" target="_blank" rel="noopener">
+        <span class="lbl">WhatsApp</span>
+        <span class="val">Mensagem direta · +55 11 99365 7892</span>
+        <span class="arr">→</span>
+      </a>
+    </div>
+
+    <p class="fwd">Se preferir, encaminhe esta página para alguém da diretoria financeira ou de operações. A conversa se ajusta ao interlocutor.</p>
+  </div>
+</section>
+
+<!-- ========== FOOTER ========== -->
+<footer>
+  <div class="wrap">
+    <div class="row">
+      <div>© 2026 · Engenharia da Retenção · retention.engineering</div>
+      <div>waldemir@retention.engineering</div>
+      <div><a href="#topo">↑ Topo</a></div>
+    </div>
+    <div class="dis">O conteúdo desta página tem caráter conceitual e não constitui recomendação de seguro, investimento ou estrutura financeira.</div>
+    <div class="dis" style="font-family:var(--serif); font-style:italic; font-size:13px; line-height:1.55; text-transform:none; letter-spacing:0; margin-top:14px;">A Engenharia da Retenção é um framework estratégico proprietário desenvolvido por Resilience Guardians.</div>
+  </div>
+</footer>
+
+</main>
+
+<!-- ========== TWEAKS ========== -->
+<div id="tweaks">
+  <div class="group">
+    <h5>Paleta</h5>
+    <div class="swatches" id="sw-theme">
+      <div class="sw" data-t="graphite" title="Graphite"></div>
+      <div class="sw on" data-t="oxblood" title="Oxblood"></div>
+      <div class="sw" data-t="prussian" title="Prussian"></div>
+      <div class="sw" data-t="ink" title="Ink (dark)"></div>
+    </div>
+  </div>
+  <div class="group">
+    <h5>Peso do título</h5>
+    <div class="opts" id="opt-weight">
+      <div class="opt on" data-w="300">Light</div>
+      <div class="opt" data-w="400">Regular</div>
+      <div class="opt" data-w="500">Medium</div>
+    </div>
+  </div>
+  <div class="group">
+    <h5>Serifa itálica</h5>
+    <div class="opts" id="opt-italic">
+      <div class="opt on" data-i="1">Ligada</div>
+      <div class="opt" data-i="0">Desligada</div>
+    </div>
+  </div>
+</div>
+
+<script>
+/*EDITMODE-BEGIN*/
+const TWEAK_DEFAULTS = {
+  "theme": "oxblood",
+  "titleWeight": "300",
+  "italic": "1"
+}
+/*EDITMODE-END*/
+
+// ---------- Tweaks wiring ----------
+window.addEventListener('message', (e) => {
+  const d = e.data || {};
+  if (d.type === '__activate_edit_mode') document.getElementById('tweaks').classList.add('on');
+  if (d.type === '__deactivate_edit_mode') document.getElementById('tweaks').classList.remove('on');
+});
+window.parent.postMessage({type:'__edit_mode_available'}, '*');
+
+function setTheme(t){
+  document.body.setAttribute('data-theme', t);
+  document.querySelectorAll('#sw-theme .sw').forEach(el=>el.classList.toggle('on', el.dataset.t===t));
+  window.parent.postMessage({type:'__edit_mode_set_keys', edits:{theme:t}}, '*');
+}
+function setWeight(w){
+  document.querySelectorAll('h1, .sec-title, .person h3, .contact h2').forEach(el=>el.style.fontWeight=w);
+  document.querySelectorAll('#opt-weight .opt').forEach(el=>el.classList.toggle('on', el.dataset.w===w));
+  window.parent.postMessage({type:'__edit_mode_set_keys', edits:{titleWeight:w}}, '*');
+}
+function setItalic(v){
+  const on = v==='1';
+  document.querySelectorAll('h1 em, .sec-title em, .contact h2 em, .venn-caption h4 em, .origin em').forEach(el=>{
+    el.style.fontStyle = on ? 'italic' : 'normal';
+  });
+  document.querySelectorAll('#opt-italic .opt').forEach(el=>el.classList.toggle('on', el.dataset.i===v));
+  window.parent.postMessage({type:'__edit_mode_set_keys', edits:{italic:v}}, '*');
+}
+
+document.getElementById('sw-theme').addEventListener('click', e=>{
+  const sw = e.target.closest('.sw'); if(!sw) return;
+  setTheme(sw.dataset.t);
+});
+document.getElementById('opt-weight').addEventListener('click', e=>{
+  const o = e.target.closest('.opt'); if(!o) return;
+  setWeight(o.dataset.w);
+});
+document.getElementById('opt-italic').addEventListener('click', e=>{
+  const o = e.target.closest('.opt'); if(!o) return;
+  setItalic(o.dataset.i);
+});
+
+// apply defaults on load
+setTheme(TWEAK_DEFAULTS.theme);
+setWeight(TWEAK_DEFAULTS.titleWeight);
+setItalic(TWEAK_DEFAULTS.italic);
+
+// lang toggle (visual only)
+document.querySelectorAll('.nav .lang button').forEach(b=>{
+  b.addEventListener('click', ()=>{
+    document.querySelectorAll('.nav .lang button').forEach(x=>x.classList.remove('on'));
+    b.classList.add('on');
+  });
+});
+</script>
+
+</body>
+</html>
